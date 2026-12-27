@@ -1,0 +1,868 @@
+﻿ZEBRAKA
+PRODUCT MASTER BLUEPRINT
+Complete Product Architecture & Production Implementation Roadmap
+ 
+Global market  |  English + Amharic  |  Freemium  |  Android + Admin Web
+ 
+FINALIZED TARGET SPECIFICATION
+Prepared for product development and implementation
+
+
+ 
+Document control
+Item
+	Decision
+	Product
+	Zebraka — AI-powered dream-to-story and interactive storytelling platform
+	Document
+	Product Master Blueprint and Implementation Roadmap
+	Status
+	Finalized target specification; implementation must be verified against the existing repository
+	Customer platform
+	Existing Android application — Kotlin + Jetpack Compose
+	Business platform
+	Separate Zebraka Control Center web application
+	Launch languages
+	English and Amharic
+	Market strategy
+	Global product, with Ethiopia as an initial commercial market
+	Business model
+	Freemium: free allowance + paid credit packs + premium membership
+	Initial payment gateway
+	Chapa, subject to merchant eligibility and supported payment methods
+	Core backend
+	Existing Firebase project, extended through secure backend services
+	 
+Important preservation instruction: The existing Zebraka Android application is already implemented. This blueprint extends that application. It does not authorize a rebuild, replacement of working features, or unnecessary restructuring.
+Executive summary
+Zebraka transforms a user's dream, submitted in text or supported voice input, into a short interactive story. Users can experience scenes, make choices, save stories and share visual story cards. The product launches with English and Amharic text experiences and is designed for global customers.
+The platform consists of two independently deployable applications sharing a trusted backend: (1) the Android customer application and (2) Zebraka Control Center, a separate administration web application. Android delivers the customer experience; the web application operates the business; the backend controls identity, AI orchestration, entitlements, money, permissions and data.
+1. Product vision and scope
+Product positioning: Zebraka is an AI-powered interactive storytelling and dream experience platform, not a medical or psychological diagnostic service. Any dream reflection or interpretation must be described as creative content, not scientifically established fact.
+Three fundamental experiences
+Experience
+	Description
+	Dream
+	Capture a dream through text or supported voice input, in English or Amharic.
+	Experience
+	Transform the dream into interactive scenes with choices and story continuity.
+	Share
+	Save, revisit and share personalized story experiences and visual cards.
+	 
+Frozen product decisions
+Area
+	Final decision
+	Existing Android app
+	Preserve and extend; do not rebuild.
+	Android stack
+	Kotlin, Jetpack Compose, MVVM and clean separation of layers.
+	AI
+	Gemini, using the existing integration where appropriate and secure Firebase AI Logic/backend patterns.
+	Launch languages
+	English and Amharic.
+	Language behavior
+	Automatic input-language detection plus manual output-language selection.
+	Market
+	Global, with Ethiopia as the initial commercial market.
+	Monetization
+	Freemium: configurable free allowance, paid credits and premium membership.
+	Payments
+	Chapa first; Telebirr and CBE Birr locally, international methods only where merchant-approved.
+	Administration
+	Separate, independently deployed Next.js web application.
+	Database
+	Existing Firebase/Firestore architecture, extended compatibly.
+	 
+2. Two-application platform architecture
+Application A — Zebraka Android
+·         Dream text input and supported voice transcription
+·         Gemini story generation and scene progression
+·         English and Amharic experience
+·         Interactive choices and final story
+·         Dream and story history
+·         Sharing and PNG story cards
+·         Free and premium experiences
+·         Wallet, credit purchases and payment history
+·         Profile, privacy, language and account settings
+Application B — Zebraka Control Center
+·         Separate Next.js web application; not embedded in Android
+·         Staff authentication and protected routes
+·         User and account operations
+·         Payment, refund and reconciliation operations
+·         Pricing, package and entitlement configuration
+·         Credit ledger oversight
+·         AI usage, model cost and failure monitoring
+·         Language and prompt-version management
+·         Moderation and reports
+·         Business analytics, roles, permissions and audit logs
+Shared backend
+Both applications use the same trusted backend contracts and data model. Privileged operations must be performed by trusted server-side functions. The Android and browser clients must not contain payment secrets or administrative credentials.
+3. Recommended technology stack
+Layer
+	Recommended technology
+	Customer application
+	Kotlin + Jetpack Compose + Material 3
+	Android architecture
+	MVVM with presentation, domain and data boundaries
+	AI
+	Gemini; Firebase AI Logic and/or trusted backend orchestration according to operation
+	Authentication
+	Firebase Authentication
+	Primary database
+	Cloud Firestore
+	Local persistence
+	Room
+	Backend
+	Firebase Cloud Functions, TypeScript
+	Admin frontend
+	Next.js App Router, React, TypeScript strict mode
+	Admin UI
+	Tailwind CSS, Shadcn/UI, Lucide
+	Admin charts
+	Recharts
+	Privileged backend access
+	Firebase Admin SDK in trusted server environments only
+	Payments
+	Chapa adapter, with provider abstraction for future gateways
+	Files
+	Firebase Cloud Storage
+	Monitoring
+	Firebase Crashlytics, Analytics and operational logging
+	Hosting
+	Firebase App Hosting or another appropriately configured web host
+	 
+Architecture choice: Use a modular backend rather than prematurely splitting the product into microservices. Keep functional boundaries explicit while retaining a manageable deployment model.
+4. Backend modules and repository organization
+Module
+	Responsibilities
+	Identity
+	Authentication, profiles, staff identities and roles.
+	Story
+	Story creation, scene progression, persistence and completion.
+	AI Orchestration
+	Gemini calls, prompt assembly, structured output validation and retries.
+	Language
+	Input detection, output language policy and language configuration.
+	Entitlements
+	Free allowances, premium permissions and feature access.
+	Wallet
+	Credit reservations, deductions, refunds and immutable ledger.
+	Payments
+	Checkout initialization, verification, webhooks, refunds and reconciliation.
+	Pricing
+	Packages, regional prices, currency and price versioning.
+	History
+	Dream/story persistence, search and deletion.
+	Sharing
+	Share metadata, image generation/export and privacy controls.
+	Moderation
+	Reports, review workflows and actions.
+	Analytics
+	Business events, usage metrics, revenue and AI cost reporting.
+	Administration
+	Staff permissions, administrative operations and audit records.
+	 
+zebraka/
+├── apps/
+│   ├── android/                     # Existing Kotlin application
+│   └── admin-web/                   # Independent Next.js administration app
+├── functions/
+│   └── src/
+│           ├── identity/ stories/ ai/ language/
+│           ├── entitlements/ wallet/ payments/ pricing/
+│           ├── history/ moderation/ analytics/
+│           ├── administration/ shared/
+├── packages/
+│   └── contracts/                   # Shared schemas, enums and API types
+├── firebase/
+│   ├── firestore.rules
+│   ├── firestore.indexes.json
+│   └── storage.rules
+└── docs/
+        ├── architecture/ api/ security/ operations/
+	 
+This is a target logical structure, not an instruction to move every existing file. Preserve current paths where practical and introduce boundaries incrementally.
+5. Android customer application
+Feature area
+	Scope
+	Onboarding
+	Welcome, language preference and introductory experience.
+	Authentication
+	Google sign-in and email authentication.
+	Home
+	Dream input and generation entry point.
+	Voice
+	Recording, transcription, consent and editable transcript.
+	Story
+	Scene cards, choices, continuity and completion.
+	History
+	Saved dreams and stories.
+	Sharing
+	Shareable visual cards and privacy controls.
+	Wallet
+	Credit balance and transaction history.
+	Plans
+	Free and premium plan details.
+	Checkout
+	Secure payment initiation and return handling.
+	Profile/settings
+	Profile, language, privacy, notifications and account deletion.
+	Help
+	Support, FAQs and reporting.
+	 
+Customer journey
+Launch → Welcome / Sign in → Home → Dream Input → Generate Story
+→ Interactive Scenes → Final Story → Save / Share
+Home → History
+Home → Wallet and Plans → Checkout
+Home → Profile and Settings
+	 
+Free users should experience the core value before encountering a payment wall. Show remaining free allowance clearly and invite an upgrade when the limit is reached.
+6. Multilingual architecture: English and Amharic
+Keep four language concepts separate: interface language, original dream language, selected story output language and voice transcription language. Do not assume these are always identical.
+Interface
+	Dream input
+	Story output
+	English
+	English
+	English
+	Amharic
+	Amharic
+	Amharic
+	English
+	Amharic
+	Amharic by default
+	Amharic
+	English
+	English by default
+	Either
+	English or Amharic
+	User-selected supported language
+	 
+Generation requirements
+·         Detect the original dream language and retain the original text.
+·         Default output to the detected input language, while allowing manual selection.
+·         Maintain one output language across every scene, title, description and choice.
+·         Preserve the existing structured response schema and internal enum values.
+·         Validate model output before persisting or displaying it.
+·         Preserve story continuity and the standard three-scene experience.
+·         Use Amharic-capable fonts and test Ethiopic text in UI and exported PNGs.
+·         Treat voice transcription as a separate capability from text generation.
+·         Do not advertise Amharic voice input until a provider has passed real-device and real-recording validation.
+·         Always provide editable text input as a fallback.
+Technical qualification: Amharic text generation and understanding are supported by relevant Gemini models, but speech recognition support is provider- and model-specific. The currently referenced ML Kit GenAI Speech Recognition locale list does not include Amharic. Evaluate a separate transcription provider using actual Amharic recordings before committing to that feature.
+Example structured story contract
+{
+  "story_id": "story_identifier",
+  "scene_number": 1,
+  "scene_title": "The Hidden Door",
+  "scene_description": "A mysterious door appears...",
+  "mood": "eerie",
+  "choices": [
+        {"text": "Open the door", "next_action": "continue"},
+        {"text": "Walk away", "next_action": "explore"}
+  ],
+  "is_final_scene": false
+}
+	 
+The JSON keys and internal enum values remain stable across languages. User-facing string values are generated in the requested language.
+7. Freemium entitlements and credit engine
+Entitlement
+	Free (initial proposal)
+	Premium (initial proposal)
+	Monthly story generations
+	3
+	30
+	Scenes per story
+	3
+	5
+	Story history
+	Limited
+	Extended
+	Standard themes
+	Yes
+	Yes
+	Premium themes
+	No
+	Yes
+	Watermark-free sharing
+	No
+	Yes
+	Additional credit purchases
+	Yes
+	Yes
+	Advanced story styles
+	Limited
+	Yes
+	 
+These are launch experiments, not hardcoded constants. All allowances, credit costs and entitlements must be remotely configurable through trusted backend configuration and the admin web application.
+Purchased credits must remain separate from membership allowances. Membership expiration must not silently erase purchased credits. Disclose any credit expiry terms before purchase.
+Credit accounting
+CREDIT_TRANSACTION
+transaction_id
+user_id
+transaction_type
+amount
+reference_type
+reference_id
+status
+created_at
+
+Transaction types:
+FREE_ALLOCATION
+PURCHASE
+RESERVATION
+GENERATION_DEDUCTION
+REFUND
+ADMIN_ADJUSTMENT
+EXPIRATION
+	 
+·         Reserve credits before generation where the plan requires it.
+·         Commit deductions atomically after successful generation.
+·         Release reservations after eligible failures.
+·         Use idempotency keys to prevent duplicate deductions.
+·         Record compensating transactions rather than editing historical ledger entries.
+·         Treat wallet balance as a materialized balance; the ledger is the authoritative audit trail.
+8. Payment and monetization architecture
+Recommended starting gateway: Chapa. Its published payment-method information lists Telebirr, CBE Birr, international credit/debit cards and PayPal among methods. Availability depends on merchant approval, account configuration, currency, limits and settlement arrangements. Confirm all commercial conditions with Chapa before production.
+Customer segment
+	Method
+	Integration
+	Ethiopia
+	Telebirr
+	Chapa, if enabled for merchant account
+	Ethiopia
+	CBE Birr
+	Chapa, if enabled for merchant account
+	Ethiopia
+	Other supported local methods
+	Chapa, where enabled
+	International
+	Visa / Mastercard
+	Chapa, subject to approval
+	International
+	PayPal
+	Chapa, subject to availability
+	 
+Currency policy: use ETB for the Ethiopian storefront. Offer USD only after confirming supported checkout currency and merchant settlement. Store currency on each order and never silently change an order's currency after checkout begins.
+Payment flow
+Android / Admin Web
+  → Backend purchase API
+  → Trusted pricing lookup
+  → Create payment order and merchant reference
+  → Chapa provider adapter
+  → Hosted checkout
+  → Provider notification / webhook
+  → Authenticate webhook and independently verify transaction
+  → Validate amount, currency, reference and status
+  → Idempotency check
+  → Record payment
+  → Grant credits / entitlement exactly once
+  → Notify customer
+	 
+Non-negotiable payment controls
+·         Never put Chapa private keys in Android or browser code.
+·         Never grant credits based only on a redirect URL.
+·         Verify payment status server-side.
+·         Authenticate webhook events using the provider's current documented method.
+·         Validate amount, currency, merchant reference and transaction status.
+·         Make webhook retries safe and idempotent.
+·         Maintain payment, refund and reconciliation records.
+·         Do not expose an unrestricted 'mark payment successful' admin action.
+·         Use sandbox credentials in staging and separate live credentials in production.
+·         Confirm merchant eligibility, settlement, limits and refund procedures before going live.
+Initial pricing experiment
+Product
+	Ethiopia (proposed)
+	International (proposed)
+	Free
+	0 ETB
+	Free
+	Starter credits
+	50 ETB
+	$0.99
+	Creator credits
+	150 ETB
+	$2.99
+	Premium monthly
+	250 ETB
+	$4.99
+	 
+All prices are hypotheses for testing, not validated market prices. Admin users with appropriate permissions must be able to change prices. Every order must preserve a price snapshot, currency and package version.
+Unit economics
+Gross Contribution = Net Revenue - AI Cost - Payment Fees - Other Variable Costs
+	 
+Record model name/version, input and output tokens, retries, generation duration, estimated AI cost, credits consumed, user plan and language for each generation. Free usage also incurs AI cost and must be bounded.
+9. Zebraka Control Center — administration web application
+The administration platform is a separate browser-based application, independently deployed from Android. Recommended domain: admin.zebraka.com. It must not be implemented as hidden Android screens or client-side-only role checks.
+Technology: Next.js App Router, React, TypeScript strict mode, Tailwind CSS, Shadcn/UI, Lucide, Recharts, Firebase Authentication and Firebase Admin SDK. The Admin SDK must run only in trusted server environments.
+Admin modules
+Module
+	Capabilities
+	Dashboard overview
+	Users, DAU/MAU, stories, completions, revenue, premium users, AI costs, payment success and errors; filters by date, country, language and plan.
+	User management
+	Search, filters, profiles, account status, usage, credit balance, transaction history, suspension and deletion workflow.
+	Story analytics
+	Generation volume, completion, language trends and reported content; private dream text is not exposed by default.
+	Payment management
+	Transaction reference, user, package, provider, method, amount, currency, status, refund state, reconciliation and export.
+	Pricing/packages
+	Credit packs, premium plans, regional prices, promotions, activation and versioning.
+	Wallet/membership
+	Balances, immutable ledger, membership periods, expiration, adjustments and refund review.
+	AI operations
+	Requests, tokens, estimated cost, latency, retries, failures, model and language-specific quality metrics.
+	Language management
+	Enable/disable language, default language, usage, quality, language prompts and approved prompt versions.
+	Moderation
+	Reports, review queue, actions, escalation and audit trail.
+	Analytics
+	Acquisition, retention, cohorts, revenue, conversion, country and language reporting.
+	Administration
+	Staff accounts, roles, permissions, audit logs, system settings and security.
+	 
+Admin navigation
+ZEBRAKA CONTROL CENTER
+├── Overview
+├── Users
+│   ├── All Users / Active / Suspended / Reports
+├── Story Management
+│   ├── Story Analytics / Reported Content
+├── Monetization
+│   ├── Overview / Credit Packages / Premium Plans
+│   ├── Promotions / Entitlements
+├── Payments
+│   ├── Transactions / Failed Payments / Refunds / Reconciliation
+├── Wallet
+│   ├── Credit Ledger / Adjustments
+├── AI Operations
+│   ├── Model Usage / Generation Costs / Failures / Prompt Versions
+├── Languages
+│   ├── English / Amharic / Language Analytics
+├── Analytics
+│   ├── Acquisition / Retention / Revenue / Conversion
+├── Administration
+│   ├── Staff Accounts / Roles & Permissions / Audit Logs / Settings
+└── My Account
+	 
+Admin dashboard KPIs
+·         Total registered users, daily active users and monthly active users.
+·         Total stories generated and completed.
+·         Total revenue, premium users and free users.
+·         AI generation costs and estimated cost per story.
+·         Payment success rate and system error rate.
+·         Date, country, language and plan filters.
+Staff roles and permissions
+Role
+	Scope
+	SUPER_ADMIN
+	Full platform and business control.
+	ADMIN
+	General operations within assigned permissions.
+	FINANCE_ADMIN
+	Payments, refunds, reconciliation and revenue.
+	CONTENT_MODERATOR
+	Reports, review queue and moderation actions.
+	ANALYST
+	Read-only business and usage analytics.
+	 
+Use permission-based authorization, not only a generic administrator flag. Example permissions:
+users.read                     users.suspend
+payments.read              payments.verify
+payments.refund                credits.read
+credits.adjust                 pricing.read
+pricing.write              ai_usage.read
+languages.read             languages.write
+moderation.read            moderation.action
+analytics.read             settings.read
+settings.write             admin_roles.manage
+audit_logs.read
+	 
+Firebase custom claims can identify coarse roles, but should not store full profiles or the entire permission database. Enforce individual permissions on trusted backend operations. Sensitive administrative actions require an audit record and, where appropriate, a reason.
+10. Firestore data architecture
+Extend the existing Firestore database compatibly. Do not delete existing story documents or recreate the working story engine solely to match this proposed collection layout.
+users/{userId}
+userSettings/{userId}
+dreams/{dreamId}
+stories/{storyId}
+stories/{storyId}/scenes/{sceneId}
+creditWallets/{userId}
+creditTransactions/{transactionId}
+subscriptions/{subscriptionId}
+entitlements/{entitlementId}
+pricingPackages/{packageId}
+paymentOrders/{orderId}
+paymentTransactions/{transactionId}
+paymentWebhookEvents/{eventId}
+generationRecords/{generationId}
+promptVersions/{promptId}
+referralCodes/{codeId}
+referralEvents/{eventId}
+contentReports/{reportId}
+adminUsers/{adminId}
+adminRoles/{roleId}
+adminAuditLogs/{auditId}
+systemSettings/{settingId}
+analyticsEvents/{eventId}
+	 
+Key data fields
+User:
+uid, displayName, email, countryCode, preferredLanguage,
+accountStatus, createdAt, updatedAt
+
+Dream:
+dreamId, userId, originalText, detectedLanguage,
+createdAt, privacy
+
+Story:
+storyId, userId, dreamId, inputLanguage, outputLanguage,
+status, sceneCount, createdAt
+
+Wallet:
+userId, availableCredits, reservedCredits, updatedAt
+	 
+Database integrity rules
+·         Use server timestamps and stable identifiers.
+·         Enforce user ownership and private-by-default access.
+·         Use transactions for atomic wallet changes.
+·         Keep payment and credit ledgers immutable.
+·         Use idempotency for financial operations.
+·         Store original payment amount and currency.
+·         Version pricing packages and preserve order snapshots.
+·         Paginate admin tables and use aggregated reporting for dashboards.
+·         Remember that Firebase Admin/server libraries bypass Firestore Security Rules; backend authorization and IAM must also be correct.
+11. Backend operation contracts
+Domain
+	Logical operations
+	Identity
+	bootstrapUser, getMyProfile, updateMyProfile, deleteMyAccount
+	Stories
+	createStory, generateNextScene, completeStory, saveStory, getStory, listMyStories, deleteStory
+	Entitlements/wallet
+	getMyEntitlements, getMyWallet, getMyCreditTransactions, authorizeGeneration, reserveCredits, commitGeneration, releaseReservation
+	Payments
+	createPaymentOrder, initializeCheckout, verifyPayment, handlePaymentWebhook, getMyPaymentHistory, requestRefund
+	Administration
+	getAdminDashboard, listUsers, getUserDetails, updateUserStatus, listPayments, reconcilePayment, issueRefund, listCreditTransactions, adjustUserCredits, managePricingPackages, managePremiumPlans, getAIUsageAnalytics, manageLanguageConfiguration, managePromptVersions, listContentReports, performModerationAction, manageAdminRoles, getAuditLogs, updateSystemConfiguration
+	 
+These are logical contracts to implement and document; they are not claims that these endpoints already exist.
+Standard response envelope
+{
+  "success": true,
+  "data": {},
+  "error": null,
+  "timestamp": "server_timestamp",
+  "requestId": "unique_request_id"
+}
+	 
+Use stable error codes such as UNAUTHENTICATED, PERMISSION_DENIED, INSUFFICIENT_CREDITS, FREE_LIMIT_REACHED, PAYMENT_PENDING, PAYMENT_FAILED, INVALID_PAYMENT, GENERATION_FAILED, LANGUAGE_UNSUPPORTED, RATE_LIMITED and RESOURCE_NOT_FOUND.
+12. Security, privacy and compliance
+Android
+·         Firebase Authentication and App Check with Play Integrity where supported.
+·         No payment secrets or administrative privileges in the client.
+·         Secure local token handling and private local data.
+·         Input validation, rate limiting and robust network failure handling.
+Admin web
+·         Staff-only account provisioning and server-side session verification.
+·         Protected routes and backend permission checks.
+·         Secure cookies, CSRF protections where applicable and session expiration.
+·         MFA for privileged staff accounts.
+·         Audit logs for sensitive actions.
+·         No Firebase Admin credentials or payment secrets in browser bundles.
+Backend and privacy
+·         Firebase Admin SDK only in trusted server environments.
+·         Secret Manager for payment credentials.
+·         Firestore and Storage Security Rules plus IAM controls.
+·         Callable/function authorization, App Check and rate limits.
+·         Private-by-default dream records and explicit sharing consent.
+·         No automatic publication of original dream text.
+·         Data access, retention, export and deletion workflows.
+·         Disclose AI processing and applicable privacy practices.
+·         Restrict staff access to private dream content; exceptional access must be justified and audited.
+13. Growth, referrals and analytics
+·         Referral codes and source attribution.
+·         Eligibility-based referral credit rewards.
+·         Duplicate and fraudulent referral prevention.
+·         Story creation, completion and sharing events.
+·         Free-to-premium conversion and credit purchase analytics.
+·         Membership retention and cohort analysis.
+·         Country and language usage reporting.
+·         AI cost and contribution-margin reporting.
+·         Privacy-preserving aggregated analytics.
+14. Global commercial and operational requirements
+·         Localized prices and currency formatting.
+·         Supported payment countries and method availability.
+·         Merchant onboarding, settlement and refund arrangements.
+·         Tax, invoicing and consumer-protection obligations in relevant markets.
+·         International privacy requirements and retention policy.
+·         Regional content and app-store policies.
+·         Time-zone-aware membership periods and support operations.
+·         Google Play Billing compliance review for digital credits and memberships in each distribution market; do not assume an external gateway is allowed for every in-app digital purchase.
+15. Implementation roadmap
+Execution principle: Do not ask an AI coding agent to implement the entire platform in one prompt. Complete each phase, inspect changed files, run tests and verify exit criteria before proceeding. Android and admin-web work can proceed in parallel after shared contracts and security boundaries are agreed.
+Phase 0 — Existing application audit and preservation
+Objective: Establish the implemented Android project as the baseline and identify gaps before changing code.
+Implementation scope
+·         Inspect screens, navigation, data models, Gemini integration and scene loop.
+·         Identify current voice transcription, local history, sharing and Firebase services.
+·         Record dependencies, build configuration and working features.
+·         Compare current implementation with this blueprint.
+·         Produce a backward-compatible gap and dependency plan.
+Copy-and-paste implementation prompt
+Act as a Principal Android Architect. Audit the complete existing Zebraka project before making changes. Identify the actual architecture, screens, navigation, models, services, dependencies, Gemini integration, structured response schema, voice capability, local persistence, screenshot sharing and Firebase integration. Compare the codebase with the Zebraka Master Blueprint and produce a code-level feature inventory, gap analysis, risks and phased plan. Do not rebuild, replace working functionality, delete screens, move files unnecessarily, create placeholders or implement new features during this audit.
+	 
+Exit criteria: An accurate baseline report and approved extension plan exist.
+Phase 1 — Architecture and shared contracts
+Objective: Prepare Android, backend and admin web to use consistent contracts and business boundaries.
+Implementation scope
+·         Separate presentation, domain, data and service responsibilities.
+·         Organize backend modules for identity, stories, AI, language, wallet, payments, entitlements and administration.
+·         Define schemas, enums, response envelopes and stable error codes.
+·         Separate development, staging and production configuration.
+·         Preserve the existing story-generation behavior.
+Copy-and-paste implementation prompt
+Extend the existing Zebraka application with a modular, production-oriented architecture. Preserve the current Android implementation. Establish clear presentation, domain, data, Firebase, AI, story, monetization and identity boundaries. Organize backend TypeScript modules for identity, stories, AI orchestration, language, entitlements, wallet, payments, pricing, history, administration, analytics and shared utilities. Define stable contracts, schemas, enums, response envelopes and error codes. Avoid unnecessary file moves, duplicated business rules, placeholders and TODO stubs. Verify that the existing dream-to-story workflow still works.
+	 
+Exit criteria: Existing app remains functional and shared backend contracts are defined.
+Phase 2 — English and Amharic localization
+Objective: Deliver complete bilingual text experiences and validate voice separately.
+Implementation scope
+·         Localize interface strings and settings.
+·         Detect input language and allow output-language selection.
+·         Extend Gemini prompts while retaining schema keys and enums.
+·         Maintain language consistency across all scenes.
+·         Test Ethiopic fonts and PNG exports.
+·         Evaluate Amharic speech transcription independently.
+Copy-and-paste implementation prompt
+Extend the existing Zebraka Android application with complete English and Amharic support. Add interface localization, language preference, automatic dream input-language detection and manual story output-language selection. Default output to the original dream language. Update Gemini prompts so titles, descriptions and choices remain in the selected language across all scenes. Preserve the existing JSON schema and internal enum values. Ensure Ethiopic rendering in the app and exported PNG cards. Keep current voice functionality, but validate Amharic transcription separately with real recordings and a suitable provider; do not claim support without evidence. Always retain editable text input. Add automated language and story-continuity tests. Do not rebuild the app.
+	 
+Exit criteria: English and Amharic text journeys work end-to-end, including history and sharing.
+Phase 3 — Identity and cloud data
+Objective: Introduce secure persistent accounts and cloud-backed dream history.
+Implementation scope
+·         Google and email authentication.
+·         User profiles and language preferences.
+·         Safe migration of local history.
+·         Cloud synchronization and offline access.
+·         Account deletion and retention workflow.
+·         Firestore and Storage Security Rules.
+Copy-and-paste implementation prompt
+Implement Zebraka identity and cloud data using Firebase Authentication and Cloud Firestore. Support Google sign-in and email authentication, secure user profiles, language preferences, safe migration of local dream history, cloud synchronization, offline access to saved stories and account deletion. Enforce user ownership with Firestore and Storage Security Rules. Prevent cross-user access and do not grant customer accounts administrative or financial privileges. Preserve the current application and test registration, login, synchronization, offline access and deletion.
+	 
+Exit criteria: Users have secure persistent accounts and cloud-backed history.
+Phase 4 — Freemium, wallet and entitlements
+Objective: Implement configurable free and paid access with reliable credit accounting.
+Implementation scope
+·         Configurable free allowances and premium entitlements.
+·         Wallet and immutable transaction ledger.
+·         Credit reservation, commit and release.
+·         Atomic deductions and eligible refunds.
+·         Membership expiration and rate limits.
+·         Backend-only authorization.
+Copy-and-paste implementation prompt
+Implement Zebraka's freemium engine. Free users receive configurable generation allowances; customers can purchase credits and premium membership. Implement entitlements, wallet, immutable credit ledger, reservations before generation, atomic deductions after successful generation, reservation release for eligible failures, idempotency, premium periods and expiration. Keep purchased credits separate from membership allowances. Initial settings are 3 free generations per month with 3 scenes, and premium 30 generations per month with 5 scenes. These must be configurable, never hardcoded. Enforce every entitlement on the backend. Do not implement live payments in this phase.
+	 
+Exit criteria: Free and premium access works using test credits and ledger consistency is verified.
+Phase 5 — Chapa payments
+Objective: Enable Ethiopian and approved international payment methods through a secure provider adapter.
+Implementation scope
+·         Create backend payment adapter and hosted checkout.
+·         Support ETB and enabled Telebirr/CBE Birr methods.
+·         Enable international methods only after merchant approval.
+·         Verify webhook and transaction status server-side.
+·         Implement idempotency, refunds and reconciliation.
+·         Use sandbox before live processing.
+Copy-and-paste implementation prompt
+Implement Zebraka payment infrastructure using Chapa as the first payment gateway. Keep private keys server-side in secure secret management. Support ETB and enabled Telebirr/CBE Birr methods. Support international cards and PayPal only where approved and enabled for the merchant account. Offer USD only after confirming currency and settlement eligibility. Create payment orders on the backend using trusted pricing. Implement hosted checkout, authenticated webhook handling, independent server-side verification, amount/currency/reference validation, idempotency, pending/success/failed/expired/refunded states, payment history, reconciliation and eligible refunds. Grant credits or entitlements exactly once. Use current official Chapa documentation. Test in sandbox and do not enable live processing until merchant onboarding is confirmed.
+	 
+Exit criteria: Verified sandbox payments grant the correct entitlements exactly once.
+Phase 6 — Admin web foundation
+Objective: Create a separate, independently deployable administration web application.
+Implementation scope
+·         Create Next.js App Router application with strict TypeScript.
+·         Configure Tailwind, Shadcn/UI, Lucide and Recharts.
+·         Integrate staff authentication and server-side session verification.
+·         Implement protected routes, roles and permission checks.
+·         Create navigation, reusable tables, filters and audit foundation.
+Copy-and-paste implementation prompt
+Build a separate web administration application named Zebraka Control Center. Use Next.js App Router, React, strict TypeScript, Tailwind CSS, Shadcn/UI, Lucide, Recharts, Firebase Authentication, Firebase Admin SDK and Firestore. Connect to the existing Firebase project. Create a professional responsive SaaS dashboard with sidebar, top navigation, KPI components, tables, filters, charts and loading/empty/error states. Implement staff authentication, server-side session verification, protected routes, role and permission enforcement, audit foundation and independent deployment. Roles: SUPER_ADMIN, ADMIN, FINANCE_ADMIN, CONTENT_MODERATOR and ANALYST. Never expose Admin SDK credentials or payment secrets to browser code. Do not use mock data as production functionality.
+	 
+Exit criteria: Authorized staff can securely access the separate administration website.
+Phase 7 — Admin business modules
+Objective: Make the web application the operational interface for the Zebraka business.
+Implementation scope
+·         Dashboard and KPIs.
+·         User and story analytics.
+·         Payment, refund and reconciliation operations.
+·         Packages, pricing, membership and wallet oversight.
+·         AI usage/cost and language management.
+·         Moderation, staff roles, audit logs and settings.
+Copy-and-paste implementation prompt
+Continue the existing Zebraka Control Center. Implement dashboard overview, user management, story analytics, payment management, credit wallet management, pricing and package management, premium membership management, AI usage and cost monitoring, language management, content reports and moderation, staff roles and permissions, audit logs and system settings. Use real Firestore data and trusted backend functions. Add pagination, filtering, date ranges, server-side validation and backend permission enforcement. Preserve financial history. Require reasons for credit adjustments. Never allow a direct 'mark payment successful' action. Do not expose private dream content by default. Do not replace real integrations with mock data.
+	 
+Exit criteria: Core business operations are managed through the web application.
+Phase 8 — Growth and analytics
+Objective: Measure acquisition, engagement, retention, conversion and profitability.
+Implementation scope
+·         Referral codes and attribution.
+·         Eligibility-based rewards and fraud prevention.
+·         Story creation, completion and sharing events.
+·         Free-to-paid conversion and retention analytics.
+·         Country/language reporting and contribution margin.
+Copy-and-paste implementation prompt
+Implement Zebraka growth and business analytics. Add referral codes, attribution, reward eligibility and abuse prevention. Track story creation, completion, sharing, free-to-premium conversion, credit purchases and membership retention. Build cohort, country and language analytics. Track AI generation costs and calculate contribution margin from net revenue less AI costs, payment fees and other variable costs. Use aggregated events and never expose private dream content. Referral rewards must be granted by the backend and reconcile with credit ledgers.
+	 
+Exit criteria: Business owner can measure growth, conversion and contribution margin.
+Phase 9 — Production readiness
+Objective: Verify security, financial integrity, performance, operational recovery and release readiness.
+Implementation scope
+·         Test authentication, data isolation and deletion.
+·         Test bilingual generation and structured output.
+·         Test credit and payment edge cases.
+·         Test admin permissions and financial reconciliation.
+·         Review security rules, App Check and secrets.
+·         Verify monitoring, backup and recovery.
+·         Prepare Play Store and admin web releases.
+Copy-and-paste implementation prompt
+Perform a complete production-readiness assessment of Zebraka Android, Firebase backend, Gemini integration, English/Amharic support, freemium engine, credit wallet, Chapa payments and separate Control Center. Test authentication, data isolation, account deletion, language consistency, structured output, generation retries, credit reservation/deduction/refunds, duplicate requests, payment verification, duplicate webhooks, premium expiration, admin authorization, financial reconciliation, Security Rules, App Check, secrets management, rate limits, Android performance, web security, backup and recovery. Do not report untested features as complete, hide failing tests, use mock production data, weaken security or conceal ledger inconsistencies. Resolve critical and high-severity issues and produce verified results, blockers and deployment instructions.
+	 
+Exit criteria: Critical production acceptance tests pass and remaining limitations are documented.
+16. Master acceptance checklist
+Existing Android experience
+☐  Existing dream input preserved
+☐  Gemini scene generation preserved
+☐  Three-scene loop preserved
+☐  Mood cards preserved
+☐  Screenshot sharing preserved
+☐  Existing history preserved
+Multilingual experience
+☐  English interface
+☐  Amharic interface
+☐  Automatic language detection
+☐  Manual output language selection
+☐  Amharic story generation and choices
+☐  Ethiopic font rendering
+☐  Amharic PNG sharing
+☐  Amharic voice separately validated
+Customer accounts
+☐  Google authentication
+☐  Email authentication
+☐  Cloud dream history
+☐  Offline history access
+☐  Account deletion
+☐  Private user data
+Monetization
+☐  Free allowance
+☐  Premium entitlements
+☐  Credit wallet
+☐  Immutable credit ledger
+☐  Credit reservation
+☐  Credit deduction
+☐  Refund logic
+☐  Usage limits
+Payments
+☐  Chapa integration
+☐  Telebirr where enabled
+☐  CBE Birr where enabled
+☐  International cards where approved
+☐  PayPal where approved
+☐  Server-side verification
+☐  Webhook authentication
+☐  Idempotency
+☐  Payment reconciliation
+Admin web
+☐  Separate Next.js app
+☐  Staff authentication
+☐  Role and permission enforcement
+☐  Business dashboard
+☐  User management
+☐  Payment management
+☐  Pricing and wallet management
+☐  AI monitoring
+☐  Language management
+☐  Moderation
+☐  Audit logs
+Production
+☐  Security rules
+☐  App Check
+☐  Secrets management
+☐  Automated tests
+☐  Backup and recovery
+☐  Monitoring
+☐  Privacy policy
+☐  Google Play readiness
+☐  Admin web deployment
+17. Development sequence and dependencies
+Phase 0: Existing app audit
+            ↓
+Phase 1: Architecture and shared contracts
+            ├── Phase 2: English and Amharic
+            ├── Phase 3: Identity and cloud data
+            └── Phase 6: Admin web foundation
+                     ↓
+Phase 4: Freemium and wallet
+            ↓
+Phase 5: Chapa payments
+            ↓
+Phase 7: Admin business modules
+            ↓
+Phase 8: Growth and analytics
+            ↓
+Phase 9: Production readiness
+	 
+The admin web can proceed in parallel with Android expansion once backend contracts and security boundaries are stable. Payment and admin finance modules depend on the wallet and payment records being implemented correctly.
+18. Environments and deployment
+Environment
+	Purpose
+	Development
+	Feature development and integration.
+	Staging
+	End-to-end testing, payment sandbox and acceptance testing.
+	Production
+	Real customers and live payments.
+	 
+Component
+	Deployment target
+	Android
+	Google Play
+	Admin web
+	admin.zebraka.com
+	Optional customer website
+	www.zebraka.com
+	Backend
+	Firebase Cloud Functions
+	Database
+	Cloud Firestore
+	File storage
+	Firebase Cloud Storage
+	 
+Development, staging and production must use separate Firebase configurations, databases, payment credentials and administrative access. Production release requires verified backups, monitoring, recovery procedures and documented operational ownership.
+19. Final architectural principles
+·         Preserve the implemented application; extend it incrementally.
+·         Android delivers the customer experience.
+·         The separate web application operates the business.
+·         The backend controls intelligence, money, permissions and data.
+·         Keep financial and entitlement rules server-side.
+·         Treat English and Amharic as first-class launch languages.
+·         Treat Amharic voice as a separately validated capability.
+·         Use Chapa as the initial gateway, subject to actual merchant approval.
+·         Design for global customers without assuming every payment method or currency is universally available.
+·         Prefer a modular backend over premature microservices.
+·         Do not ship placeholders, mock financial operations or unverified features.
+20. Official technical references
+·         Firebase AI Logic: https://firebase.google.com/docs/ai-logic
+·         Gemini structured output: https://ai.google.dev/gemini-api/docs/structured-output
+·         Gemini supported languages: https://ai.google.dev/gemini-api/docs/models
+·         Chapa documentation: https://developer.chapa.co/
+·         Firebase Admin SDK: https://firebase.google.com/docs/admin/setup
+·         Firebase App Check: https://firebase.google.com/docs/app-check
+·         Firebase custom claims: https://firebase.google.com/docs/auth/admin/custom-claims
+·         Firebase Security Rules: https://firebase.google.com/docs/rules
+·         Google Play Billing: https://developer.android.com/google/play/billing
+Reference note: Payment methods, merchant eligibility, API endpoints, supported currencies, settlement and Google Play policy can change. Reconfirm official documentation and account-specific availability immediately before implementation and launch.
+Final product definition
+ZEBRAKA
+Dream it. Experience it. Share it.
+Zebraka is a global, bilingual, AI-powered interactive storytelling product with a freemium business model. It preserves and extends the existing Android application and adds an independently deployable administration web application. Both use a shared trusted backend with secure AI orchestration, identity, entitlements, wallet, payment, analytics and administration services.
+The next engineering activity is Phase 0: audit the actual implemented project, establish the baseline and execute the roadmap without rebuilding the working application.

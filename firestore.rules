@@ -1,0 +1,295 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny catch-all: explicitly permit only allowlisted owner operations below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLanguage(lang) {
+      return lang in ['en', 'am'];
+    }
+
+    function isValidMood(mood) {
+      return mood in ['eerie', 'joyful', 'absurd', 'tense', 'calm'];
+    }
+
+    function isValidAction(action) {
+      return action in ['continue', 'rewrite', 'explore'];
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasOnly([
+        'displayName', 'email', 'photoUrl', 'preferredLanguage',
+        'countryCode', 'accountStatus', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasAll(['preferredLanguage', 'accountStatus', 'createdAt', 'updatedAt'])
+      && isValidLanguage(data.preferredLanguage)
+      && data.accountStatus in ['active', 'pending_deletion']
+      && isOptionalString(data, 'displayName', 120)
+      && isOptionalString(data, 'email', 254)
+      && isOptionalString(data, 'photoUrl', 1000)
+      && isOptionalString(data, 'countryCode', 2)
+      && isValidTimestamp(data.createdAt)
+      && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidUserSettings(data) {
+      return data.keys().hasOnly([
+        'interfaceLanguage', 'outputLanguageOverride', 'autoSyncEnabled',
+        'localHistoryMigratedAt', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasAll(['interfaceLanguage', 'autoSyncEnabled', 'createdAt', 'updatedAt'])
+      && isValidLanguage(data.interfaceLanguage)
+      && (!('outputLanguageOverride' in data) || isValidLanguage(data.outputLanguageOverride))
+      && data.autoSyncEnabled is bool
+      && (!('localHistoryMigratedAt' in data) || isValidTimestamp(data.localHistoryMigratedAt))
+      && isValidTimestamp(data.createdAt)
+      && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDream(data) {
+      return data.keys().hasOnly([
+        'userId', 'dreamText', 'inputLanguage', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasAll(['userId', 'dreamText', 'inputLanguage', 'createdAt', 'updatedAt'])
+      && data.userId is string
+      && data.dreamText is string && data.dreamText.size() >= 1 && data.dreamText.size() <= 4000
+      && isValidLanguage(data.inputLanguage)
+      && isValidTimestamp(data.createdAt)
+      && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStory(data) {
+      return data.keys().hasOnly([
+        'userId', 'dreamId', 'originalDreamText', 'finalSceneTitle',
+        'finalSceneDescription', 'finalMood', 'choicesMadeJson',
+        'inputLanguage', 'outputLanguage', 'status', 'sceneCount',
+        'maxScenes', 'source', 'localRoomId', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasAll([
+        'userId', 'originalDreamText', 'finalSceneTitle', 'finalSceneDescription',
+        'finalMood', 'choicesMadeJson', 'inputLanguage', 'outputLanguage',
+        'status', 'sceneCount', 'maxScenes', 'source', 'createdAt', 'updatedAt'
+      ])
+      && data.userId is string
+      && isOptionalString(data, 'dreamId', 128)
+      && data.originalDreamText is string && data.originalDreamText.size() >= 1 && data.originalDreamText.size() <= 4000
+      && data.finalSceneTitle is string && data.finalSceneTitle.size() >= 1 && data.finalSceneTitle.size() <= 200
+      && data.finalSceneDescription is string && data.finalSceneDescription.size() >= 1 && data.finalSceneDescription.size() <= 2000
+      && isValidMood(data.finalMood)
+      && data.choicesMadeJson is string && data.choicesMadeJson.size() <= 8000
+      && isValidLanguage(data.inputLanguage)
+      && isValidLanguage(data.outputLanguage)
+      && data.status in ['in_progress', 'completed', 'deleted']
+      && data.sceneCount is int && data.sceneCount >= 1 && data.sceneCount <= 10
+      && data.maxScenes is int && data.maxScenes >= 1 && data.maxScenes <= 10
+      && data.source in ['cloud', 'local_migration']
+      && (!('localRoomId' in data) || (data.localRoomId is int && data.localRoomId >= 0))
+      && isValidTimestamp(data.createdAt)
+      && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidScene(data) {
+      return data.keys().hasOnly([
+        'userId', 'storyId', 'sceneNumber', 'sceneTitle', 'sceneDescription',
+        'mood', 'selectedChoiceText', 'selectedAction', 'isFinalScene',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasAll([
+        'userId', 'storyId', 'sceneNumber', 'sceneTitle', 'sceneDescription',
+        'mood', 'isFinalScene', 'createdAt', 'updatedAt'
+      ])
+      && data.userId is string
+      && data.storyId is string && data.storyId.size() >= 1 && data.storyId.size() <= 128
+      && data.sceneNumber is int && data.sceneNumber >= 1 && data.sceneNumber <= 10
+      && data.sceneTitle is string && data.sceneTitle.size() >= 1 && data.sceneTitle.size() <= 200
+      && data.sceneDescription is string && data.sceneDescription.size() >= 1 && data.sceneDescription.size() <= 2000
+      && isValidMood(data.mood)
+      && isOptionalString(data, 'selectedChoiceText', 400)
+      && (!('selectedAction' in data) || isValidAction(data.selectedAction))
+      && data.isFinalScene is bool
+      && isValidTimestamp(data.createdAt)
+      && isValidTimestamp(data.updatedAt);
+    }
+
+    // /users/{userId} - private customer profile; zero client-assigned admin/credit fields
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && incoming().accountStatus == 'active'
+        && isValidUser(incoming());
+      allow update: if isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'photoUrl', 'preferredLanguage',
+          'countryCode', 'accountStatus', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId);
+    }
+
+    // /userSettings/{userId} - language & sync preferences
+    match /userSettings/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidUserSettings(incoming());
+      allow update: if isOwner(userId)
+        && isValidUserSettings(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'interfaceLanguage', 'outputLanguageOverride', 'autoSyncEnabled',
+          'localHistoryMigratedAt', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId);
+    }
+
+    // /dreams/{dreamId} - owner-only dream fragments
+    match /dreams/{dreamId} {
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && incoming().userId == request.auth.uid
+        && isValidDream(incoming());
+      allow update: if isSignedIn()
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && isValidDream(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'dreamText', 'inputLanguage', 'updatedAt'
+        ]);
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    // /stories/{storyId} - owner-only completed/migrated interactive dream stories
+    match /stories/{storyId} {
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && incoming().userId == request.auth.uid
+        && isValidStory(incoming());
+      allow update: if isSignedIn()
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && isValidStory(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'finalSceneTitle', 'finalSceneDescription', 'finalMood',
+          'choicesMadeJson', 'status', 'sceneCount', 'updatedAt'
+        ]);
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+
+      // /stories/{storyId}/scenes/{sceneId} - denormalized userId avoids extra get() cost
+      match /scenes/{sceneId} {
+        allow get: if isSignedIn() && existing().userId == request.auth.uid;
+        allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+        allow create: if isSignedIn()
+          && incoming().userId == request.auth.uid
+          && incoming().storyId == storyId
+          && isValidScene(incoming());
+        allow update: if isSignedIn()
+          && existing().userId == request.auth.uid
+          && incoming().userId == existing().userId
+          && incoming().storyId == existing().storyId
+          && incoming().createdAt == existing().createdAt
+          && isValidScene(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'sceneTitle', 'sceneDescription', 'mood',
+            'selectedChoiceText', 'selectedAction', 'isFinalScene', 'updatedAt'
+          ]);
+        allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+      }
+    }
+
+    // --- PHASE 4: FREEMIUM, WALLET & IMMUTABLE LEDGER (BACKEND-ONLY WRITES) ---
+
+    // /creditWallets/{userId} - owner read only; zero client writes
+    match /creditWallets/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // /creditTransactions/{transactionId} - immutable ledger; owner read/list only
+    match /creditTransactions/{transactionId} {
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // /subscriptions/{subscriptionId} - server-managed membership periods; owner read only
+    match /subscriptions/{subscriptionId} {
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // /entitlements/{entitlementId} - plan configuration catalog; signed-in read only
+    match /entitlements/{entitlementId} {
+      allow get, list: if isSignedIn();
+      allow write: if false;
+    }
+
+    // /systemSettings/{settingId} - allow only public non-secret runtime config reads
+    match /systemSettings/{settingId} {
+      allow get: if isSignedIn() && settingId in ['freemiumConfig', 'paymentConfig'];
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // --- PHASE 5: CHAPA PAYMENTS & PRICING CATALOG (BACKEND-ONLY WRITES) ---
+
+    // /pricingPackages/{packageId} - remotely configurable package catalog; signed-in read only
+    match /pricingPackages/{packageId} {
+      allow get, list: if isSignedIn();
+      allow write: if false;
+    }
+
+    // /paymentOrders/{orderId} - owner read/filtered list only; zero client writes
+    match /paymentOrders/{orderId} {
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // /paymentTransactions/{transactionId} - immutable payment audit; owner read/filtered list only
+    match /paymentTransactions/{transactionId} {
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // /paymentWebhookEvents/{eventId} - strictly backend-only raw webhook audit log
+    match /paymentWebhookEvents/{eventId} {
+      allow read, write: if false;
+    }
+  }
+}

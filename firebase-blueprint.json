@@ -1,0 +1,345 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Private authenticated customer profile stored under /users/{userId}. No administrative, credit, or entitlement privileges may be assigned by clients.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 254 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "am"] },
+        "countryCode": { "type": "string", "maxLength": 2 },
+        "accountStatus": { "type": "string", "enum": ["active", "pending_deletion"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["preferredLanguage", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "User Settings",
+      "description": "Cloud-synced language and history sync preferences stored under /userSettings/{userId}.",
+      "type": "object",
+      "properties": {
+        "interfaceLanguage": { "type": "string", "enum": ["en", "am"] },
+        "outputLanguageOverride": { "type": "string", "enum": ["en", "am"] },
+        "autoSyncEnabled": { "type": "boolean" },
+        "localHistoryMigratedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["interfaceLanguage", "autoSyncEnabled", "createdAt", "updatedAt"]
+    },
+    "Dream": {
+      "title": "Dream Prompt",
+      "description": "Original dream fragment entered or spoken by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dreamText": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "inputLanguage": { "type": "string", "enum": ["en", "am"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dreamText", "inputLanguage", "createdAt", "updatedAt"]
+    },
+    "Story": {
+      "title": "Dream Story",
+      "description": "Completed or migrated interactive dream story owned by a single user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dreamId": { "type": "string", "maxLength": 128 },
+        "originalDreamText": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "finalSceneTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "finalSceneDescription": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "finalMood": { "type": "string", "enum": ["eerie", "joyful", "absurd", "tense", "calm"] },
+        "choicesMadeJson": { "type": "string", "maxLength": 8000 },
+        "inputLanguage": { "type": "string", "enum": ["en", "am"] },
+        "outputLanguage": { "type": "string", "enum": ["en", "am"] },
+        "status": { "type": "string", "enum": ["in_progress", "completed", "deleted"] },
+        "sceneCount": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "maxScenes": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "source": { "type": "string", "enum": ["cloud", "local_migration"] },
+        "localRoomId": { "type": "integer", "minimum": 0 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "originalDreamText",
+        "finalSceneTitle",
+        "finalSceneDescription",
+        "finalMood",
+        "choicesMadeJson",
+        "inputLanguage",
+        "outputLanguage",
+        "status",
+        "sceneCount",
+        "maxScenes",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Scene": {
+      "title": "Story Scene",
+      "description": "Individual scene belonging to a story, with denormalized userId for owner-only rules.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "storyId": { "type": "string", "maxLength": 128 },
+        "sceneNumber": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "sceneTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "sceneDescription": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "mood": { "type": "string", "enum": ["eerie", "joyful", "absurd", "tense", "calm"] },
+        "selectedChoiceText": { "type": "string", "maxLength": 400 },
+        "selectedAction": { "type": "string", "enum": ["continue", "rewrite", "explore"] },
+        "isFinalScene": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "storyId",
+        "sceneNumber",
+        "sceneTitle",
+        "sceneDescription",
+        "mood",
+        "isFinalScene",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CreditWallet": {
+      "title": "Credit Wallet",
+      "description": "Server-materialized wallet balance separating membership allowance from purchased credits. Read-only for owner; backend writes only.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "planTier": { "type": "string", "enum": ["free", "premium"] },
+        "availableCredits": { "type": "integer", "minimum": 0 },
+        "membershipAllowanceRemaining": { "type": "integer", "minimum": 0 },
+        "membershipAllowanceLimit": { "type": "integer", "minimum": 0 },
+        "purchasedCreditsAvailable": { "type": "integer", "minimum": 0 },
+        "reservedCredits": { "type": "integer", "minimum": 0 },
+        "membershipPeriodEndsAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "planTier",
+        "availableCredits",
+        "membershipAllowanceRemaining",
+        "membershipAllowanceLimit",
+        "purchasedCreditsAvailable",
+        "reservedCredits",
+        "updatedAt"
+      ]
+    },
+    "CreditTransaction": {
+      "title": "Credit Transaction",
+      "description": "Immutable append-only credit ledger entry. Read-only for owner; backend writes only.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "transactionType": {
+          "type": "string",
+          "enum": [
+            "FREE_ALLOCATION",
+            "PURCHASE",
+            "RESERVATION",
+            "GENERATION_DEDUCTION",
+            "REFUND",
+            "ADMIN_ADJUSTMENT",
+            "EXPIRATION"
+          ]
+        },
+        "creditPool": { "type": "string", "enum": ["membership_allowance", "purchased_credits"] },
+        "amount": { "type": "integer" },
+        "referenceType": { "type": "string" },
+        "referenceId": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "committed", "released", "reversed"] },
+        "reason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "transactionType",
+        "creditPool",
+        "amount",
+        "referenceType",
+        "referenceId",
+        "idempotencyKey",
+        "status",
+        "createdAt"
+      ]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Server-managed membership period record. Read-only for owner; backend writes only.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "planTier": { "type": "string", "enum": ["free", "premium"] },
+        "status": { "type": "string", "enum": ["active", "expired", "cancelled"] },
+        "periodStartsAt": { "type": "string", "format": "date-time" },
+        "periodEndsAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "planTier", "status", "updatedAt"]
+    },
+    "Entitlement": {
+      "title": "Plan Entitlement Config",
+      "description": "Remotely configurable plan allowances & feature flags. Read-only for signed-in users; backend/admin writes only.",
+      "type": "object",
+      "properties": {
+        "planTier": { "type": "string", "enum": ["free", "premium"] },
+        "monthlyStoryGenerations": { "type": "integer", "minimum": 0 },
+        "scenesPerStory": { "type": "integer", "minimum": 1 },
+        "watermarkFreeSharing": { "type": "boolean" },
+        "premiumThemesEnabled": { "type": "boolean" },
+        "advancedStoryStylesEnabled": { "type": "boolean" },
+        "extendedHistoryEnabled": { "type": "boolean" }
+      },
+      "required": [
+        "planTier",
+        "monthlyStoryGenerations",
+        "scenesPerStory",
+        "watermarkFreeSharing",
+        "premiumThemesEnabled",
+        "advancedStoryStylesEnabled",
+        "extendedHistoryEnabled"
+      ]
+    },
+    "PricingPackage": {
+      "title": "Pricing Package",
+      "description": "Versioned server-managed pricing package catalog. Signed-in read only; backend/admin writes only.",
+      "type": "object",
+      "properties": {
+        "packageId": { "type": "string" },
+        "version": { "type": "integer", "minimum": 1 },
+        "active": { "type": "boolean" },
+        "kind": { "type": "string", "enum": ["credit_pack", "membership"] },
+        "nameEn": { "type": "string" },
+        "nameAm": { "type": "string" },
+        "creditsGranted": { "type": "integer", "minimum": 1 },
+        "planTier": { "type": "string", "enum": ["free", "premium"] },
+        "pricesByCurrency": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["packageId", "version", "active", "kind", "nameEn", "nameAm", "creditsGranted", "pricesByCurrency"]
+    },
+    "PaymentOrder": {
+      "title": "Payment Order",
+      "description": "Server-created payment order with locked pricing snapshot. Owner read only; backend writes only.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "packageId": { "type": "string" },
+        "packageVersion": { "type": "integer", "minimum": 1 },
+        "provider": { "type": "string", "enum": ["chapa"] },
+        "merchantReference": { "type": "string" },
+        "amountMinor": { "type": "integer", "minimum": 1 },
+        "currency": { "type": "string", "enum": ["ETB", "USD"] },
+        "status": { "type": "string", "enum": ["created", "pending", "succeeded", "failed", "expired", "refunded"] },
+        "mode": { "type": "string", "enum": ["sandbox", "live"] },
+        "paymentMethod": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "packageId", "packageVersion", "provider", "merchantReference", "amountMinor", "currency", "status", "createdAt", "updatedAt"]
+    },
+    "PaymentTransaction": {
+      "title": "Payment Transaction",
+      "description": "Immutable payment charge/refund record verified by backend. Owner read only; backend writes only.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "userId": { "type": "string" },
+        "merchantReference": { "type": "string" },
+        "providerReference": { "type": "string" },
+        "type": { "type": "string", "enum": ["charge", "refund"] },
+        "status": { "type": "string", "enum": ["succeeded", "failed", "refunded"] },
+        "amountMinor": { "type": "integer", "minimum": 1 },
+        "currency": { "type": "string", "enum": ["ETB", "USD"] },
+        "mode": { "type": "string", "enum": ["sandbox", "live"] },
+        "paymentMethod": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "userId", "merchantReference", "type", "status", "amountMinor", "currency", "createdAt"]
+    },
+    "PaymentWebhookEvent": {
+      "title": "Payment Webhook Event",
+      "description": "Strictly backend-only raw provider webhook audit log. No client read or write allowed.",
+      "type": "object",
+      "properties": {
+        "provider": { "type": "string", "enum": ["chapa"] },
+        "txRef": { "type": "string" },
+        "status": { "type": "string", "enum": ["received", "processed", "ignored", "failed"] },
+        "signatureVerified": { "type": "boolean" },
+        "receivedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["provider", "txRef", "status", "signatureVerified", "receivedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Authenticated user's private profile (owner read/create/update/delete only)."
+    },
+    "/userSettings/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Authenticated user's synced language & app preferences."
+    },
+    "/dreams/{dreamId}": {
+      "schema": { "$ref": "#/entities/Dream" },
+      "description": "User-owned original dream fragments."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "User-owned interactive dream stories."
+    },
+    "/stories/{storyId}/scenes/{sceneId}": {
+      "schema": { "$ref": "#/entities/Scene" },
+      "description": "Individual scenes of a user-owned story."
+    },
+    "/creditWallets/{userId}": {
+      "schema": { "$ref": "#/entities/CreditWallet" },
+      "description": "Owner read-only materialized wallet balance (backend writes only)."
+    },
+    "/creditTransactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/CreditTransaction" },
+      "description": "Owner read-only immutable credit transaction ledger (backend writes only)."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Owner read-only subscription records (backend writes only)."
+    },
+    "/entitlements/{entitlementId}": {
+      "schema": { "$ref": "#/entities/Entitlement" },
+      "description": "Signed-in read-only remotely configurable plan entitlements (backend writes only)."
+    },
+    "/systemSettings/{settingId}": {
+      "schema": { "type": "object" },
+      "description": "Signed-in read-only public runtime config limited strictly to freemiumConfig and paymentConfig."
+    },
+    "/pricingPackages/{packageId}": {
+      "schema": { "$ref": "#/entities/PricingPackage" },
+      "description": "Signed-in read-only versioned pricing package catalog (backend writes only)."
+    },
+    "/paymentOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/PaymentOrder" },
+      "description": "Owner read-only payment orders with locked pricing snapshots (backend writes only)."
+    },
+    "/paymentTransactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/PaymentTransaction" },
+      "description": "Owner read-only immutable payment audit transactions (backend writes only)."
+    },
+    "/paymentWebhookEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/PaymentWebhookEvent" },
+      "description": "Strictly backend-only webhook audit events (zero client reads or writes)."
+    }
+  }
+}
